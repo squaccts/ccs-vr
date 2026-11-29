@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>جولة افتراضية: احتجاز الكربون وتخزينه</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE  a calm guided field trip, told station by station like a museum audio tour
+   IDEA   a cutaway diorama of the carbon path: plant, capture towers, pipeline, deep rock, monitoring
+   PICTURE full-screen 3D scene; the earth is sliced open at the front so the storage layers show
+   COLOUR maroon and cream from the lesson series, Dhofar sand and rock browns, CO2 in amber
+   TYPE   Baloo Bhaijaan 2 throughout
+   LAYOUT scene fills the screen; station card on the start side; split-screen mode for goggles */
+:root{color-scheme:light;--mar:#8c1d40;--mar2:#5e1029;--cream:#fbf6f0;--ink:#2a1a1f;--mut:#6d4b55;--line:#ecd3da;--co2:#e8902a;--rock:#8a6a4e}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;background:#cfe3ec;font:16px/1.6 "Baloo Bhaijaan 2",Tahoma,sans-serif;color:var(--ink);-webkit-tap-highlight-color:transparent}
+button,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #f3b04b;outline-offset:2px}
+#stage{position:fixed;inset:0;touch-action:none}
+#stage canvas{display:block;width:100%;height:100%}
+.btn{border:0;border-radius:14px;min-height:46px;padding:8px 18px;font-weight:800;font-size:17px;background:var(--mar);color:#fff;display:inline-flex;align-items:center;justify-content:center;gap:8px;box-shadow:inset 0 -4px 0 rgba(0,0,0,.18)}
+.btn.ghost{background:#fff;color:var(--mar);box-shadow:inset 0 0 0 2px var(--line)}
+.btn.gold{background:#f3b04b;color:#3b1a05}
+.btn:disabled{opacity:.4;cursor:default}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+/* top bar */
+#top{position:fixed;top:0;inset-inline:0;display:flex;align-items:center;gap:10px;padding:10px max(14px,env(safe-area-inset-right)) 10px max(14px,env(safe-area-inset-left));background:linear-gradient(var(--mar2),var(--mar));color:#fff;z-index:5;flex-wrap:wrap}
+#top h1{margin:0;font-size:19px;line-height:1.2;font-weight:800;flex:1 1 220px}
+#top h1 small{display:block;font-size:13px;font-weight:500;opacity:.85}
+#dots{display:flex;gap:6px;flex-wrap:wrap}
+.dot{width:40px;height:40px;border-radius:50%;border:2px solid rgba(255,255,255,.5);background:transparent;color:#fff;font-weight:800;font-size:16px;padding:0}
+.dot.on{background:#fff;color:var(--mar);border-color:#fff}
+.dot.seen:not(.on){background:rgba(255,255,255,.22)}
+#top .btn{min-height:40px;font-size:15px;padding:4px 12px}
+/* card */
+#card{position:fixed;inset-inline-start:16px;top:86px;bottom:16px;width:min(400px,calc(100% - 32px));background:var(--cream);border-radius:22px;box-shadow:0 18px 50px rgba(40,8,20,.28);display:flex;flex-direction:column;z-index:4;overflow:hidden}
+#cardHead{background:var(--rock);color:#fff;padding:14px 18px;display:flex;gap:12px;align-items:center}
+#cardHead .n{width:44px;height:44px;border-radius:50%;background:#fff;color:var(--rock);font-weight:800;font-size:22px;display:flex;align-items:center;justify-content:center;flex:none}
+#cardHead h2{margin:0;font-size:22px;line-height:1.2}
+#cardHead span{font-size:14px;opacity:.9;direction:ltr;unicode-bidi:isolate}
+#cardBody{padding:16px 18px;overflow-y:auto;flex:1}
+#cardBody p.t{margin:0 0 14px;font-size:17px}
+.q{background:#fff;border:2px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:12px}
+.q b{display:block;color:var(--mar);font-size:14px}
+.q h3{margin:2px 0 8px;font-size:18px;line-height:1.45}
+.q textarea{width:100%;min-height:76px;border:1.5px solid var(--line);border-radius:12px;padding:8px 10px;font-size:16px;background:var(--cream);resize:vertical}
+.q details{margin-top:8px}
+.q summary{cursor:pointer;color:var(--mar);font-weight:800;font-size:15px;min-height:32px}
+.q details p{margin:6px 0 0;font-size:15px;background:#eef6ea;border-radius:10px;padding:8px 10px}
+.scen{background:#fde9d4;border-radius:14px;padding:10px 14px;margin-bottom:12px;font-weight:700}
+#cardFoot{display:flex;gap:10px;padding:12px 16px;border-top:1px solid var(--line);background:#fff}
+#cardFoot .btn{flex:1}
+#hint{position:fixed;bottom:16px;inset-inline-end:16px;background:rgba(255,255,255,.88);border-radius:999px;padding:6px 14px;font-size:14px;color:var(--mut);z-index:3}
+/* start */
+#start{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:20px;background:rgba(60,14,30,.55);backdrop-filter:blur(3px);overflow-y:auto}
+#start .box{background:var(--cream);border-radius:26px;max-width:620px;width:100%;padding:28px clamp(18px,4vw,36px);box-shadow:0 24px 70px rgba(0,0,0,.35)}
+#start .tag{display:inline-block;background:var(--rock);color:#fff;border-radius:999px;padding:2px 14px;font-weight:800;font-size:14px}
+#start h2{margin:10px 0 6px;font-size:clamp(28px,5vw,40px);line-height:1.1;color:var(--mar2);text-wrap:balance}
+#start p{margin:0 0 12px}
+#start ol{margin:0 0 16px;padding-inline-start:22px;color:var(--mut)}
+#start .row{display:flex;gap:10px;flex-wrap:wrap}
+#start .row .btn{flex:1 1 200px}
+#start .note{font-size:14px;color:var(--mut);margin-top:14px}
+/* stereo */
+#vrUI{position:fixed;inset:0;z-index:15;display:none;pointer-events:none}
+body.stereo #vrUI{display:block}
+body.stereo #top,body.stereo #card,body.stereo #hint{display:none}
+#vrUI .half{position:absolute;top:0;bottom:0;width:50%;display:flex;align-items:flex-end;justify-content:center;padding-bottom:14px}
+#vrUI .half:first-child{left:0}#vrUI .half:last-child{right:0}
+#vrUI .half{flex-direction:column;align-items:center;gap:8px}#vrUI .mn{margin:0;max-width:80%;background:rgba(0,0,0,.6);color:#fff;border-radius:12px;padding:4px 12px;font-size:13px;text-align:center}#vrUI .mn:empty{display:none}
+#vrUI .bar{width:40%;height:6px;border-radius:9px;background:rgba(255,255,255,.35);overflow:hidden}
+#vrUI .bar i{display:block;height:100%;width:0;background:#f3b04b}
+#vrUI .mid{position:absolute;left:50%;top:0;bottom:0;width:2px;background:#000;transform:translateX(-1px)}
+#vrExit{position:absolute;top:10px;left:50%;transform:translateX(-50%);pointer-events:auto;min-height:44px;font-size:14px;padding:4px 14px;opacity:.85}
+@media(max-width:760px){
+ #card{top:auto;bottom:0;inset-inline:0;width:100%;height:min(48vh,430px);border-radius:22px 22px 0 0}
+ #hint{display:none}
+ #top h1{font-size:16px}
+ .dot{width:36px;height:36px}
+}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div id="stage"></div>
+
+<header id="top">
+ <h1>جولة افتراضية: احتجاز الكربون وتخزينه<small>محطة ظفار · التعلم بالواقع الافتراضي (VR)</small></h1>
+ <nav id="dots" aria-label="المحطات"></nav>
+ <button class="btn gold" id="vrBtn"><svg class="i"><use href="#i-vr"/></svg>نظارة VR</button>
+ <button class="btn ghost" id="xrBtn" hidden>نظارة مستقلة</button>
+</header>
+
+<section id="card" aria-live="polite">
+ <div id="cardHead"><div class="n" id="cN">1</div><div><h2 id="cT"></h2><span id="cE"></span></div></div>
+ <div id="cardBody"></div>
+ <div id="cardFoot"><button class="btn ghost" id="prevB">السابق</button><button class="btn" id="nextB">المحطة التالية</button></div>
+</section>
+<div id="hint">اسحبي للنظر حولك · عجلة الفأرة للتقريب</div>
+
+<div id="vrUI">
+ <div class="half"><p class="mn"></p><div class="bar"><i id="bar1"></i></div></div>
+ <div class="half"><p class="mn"></p><div class="bar"><i id="bar2"></i></div></div>
+ <div class="mid"></div>
+ <button class="btn ghost" id="vrExit">خروج من وضع النظارة</button>
+</div>
+
+<div id="start">
+ <div class="box">
+  <span class="tag">الوفد الرابع · محافظة ظفار</span>
+  <h2>تقنيات احتجاز الكربون وتخزينه</h2>
+  <p>جولة في خمس محطات تتبعين فيها رحلة غاز ثاني أكسيد الكربون من المصنع إلى أعماق الأرض، ثم تحدٍّ ختامي.</p>
+  <ol>
+   <li>مصدر الانبعاثات</li><li>محطة احتجاز الكربون</li><li>نقل الكربون</li><li>تخزين الكربون</li><li>مراقبة تخزين الكربون</li>
+  </ol>
+  <div class="row">
+   <button class="btn" id="goB">ابدئي الجولة</button>
+   <button class="btn gold" id="goVR"><svg class="i"><use href="#i-vr"/></svg>وضع نظارة الواقع الافتراضي</button>
+  </div>
+  <p class="note">لوضع النظارة: افتحي الجولة على الهاتف، واضغطي الزر، ثم أديري الهاتف أفقياً وضعيه داخل نظارة الواقع الافتراضي. تنتقل الجولة إلى المحطة التالية تلقائياً كل 30 ثانية، أو بلمسة على الشاشة. تُحفظ إجابات الأسئلة على هذا الجهاز فقط.</p>
+ </div>
+</div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="i-vr" viewBox="0 0 24 24"><path d="M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-4l-2-3h-2l-2 3H5a2 2 0 0 1-2-2z"/><circle cx="8" cy="11.5" r="1.6"/><circle cx="16" cy="11.5" r="1.6"/></symbol>
+</svg>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- content ---------- */
+const ST=[
+ {t:'مصدر الانبعاثات',e:'Emission Source',
+  x:'تُعد المصانع ومحطات توليد الكهرباء من مصادر انبعاث غاز ثاني أكسيد الكربون (CO₂) الناتج عن احتراق الوقود الأحفوري.',
+  qs:[['سؤال للتفكير','لماذا نحتاج إلى تقليل انبعاثات ثاني أكسيد الكربون؟','لأن ثاني أكسيد الكربون من أهم الغازات الدفيئة؛ فزيادة تركيزه في الغلاف الجوي تحبس مزيداً من الحرارة وترفع درجة حرارة الأرض وتسهم في التغير المناخي، وتقليله ضروري لتحقيق الحياد الكربوني بحلول 2050.']],
+  cam:[-112,20,58],look:[-100,16,0]},
+ {t:'محطة احتجاز الكربون',e:'Carbon Capture',
+  x:'تُستخدم تقنيات خاصة لفصل غاز ثاني أكسيد الكربون (CO₂) عن الغازات الأخرى الناتجة من العمليات الصناعية، بهدف الحد من إطلاقه إلى الغلاف الجوي.',
+  qs:[['سؤال تفاعلي','ما الهدف من احتجاز غاز ثاني أكسيد الكربون؟','منع وصول ثاني أكسيد الكربون الناتج من المصادر الكبيرة كالمصانع ومحطات الكهرباء إلى الغلاف الجوي، فتنخفض الانبعاثات مع استمرار عمل هذه المنشآت.']],
+  cam:[-74,22,52],look:[-62,13,0]},
+ {t:'نقل الكربون',e:'CO₂ Transport',
+  x:'بعد احتجاز غاز ثاني أكسيد الكربون، يتم ضغطه ونقله عبر خطوط أنابيب مخصصة إلى مواقع التخزين الجيولوجي.',
+  qs:[['سؤال للتفكير','لماذا يتم ضغط غاز ثاني أكسيد الكربون قبل نقله؟','لأن الضغط يقلل حجم الغاز كثيراً ويجعله كثيفاً قريباً من الحالة السائلة، فيمكن نقل كميات كبيرة منه عبر الأنابيب بكفاءة أعلى، ويسهل حقنه بعد ذلك في أعماق الأرض.']],
+  cam:[6,26,66],look:[12,2,0]},
+ {t:'تخزين الكربون',e:'Geological Storage',
+  x:'يُحقن غاز ثاني أكسيد الكربون بعد ضغطه في تكوينات صخرية عميقة ومناسبة تحت سطح الأرض، مثل الطبقات الملحية العميقة، بهدف عزله عن الغلاف الجوي.',
+  qs:[['سؤال للتفكير','كيف تساعد الطبقات الصخرية على تخزين غاز ثاني أكسيد الكربون؟','تحتفظ الصخور المسامية في الطبقة الملحية العميقة بالغاز داخل مسامها، وتعلوها طبقة صخرية كتيمة غير منفذة (صخر الغطاء) تمنع صعوده وتسرّبه إلى السطح، ومع الوقت يذوب جزء منه في المياه المالحة ويتحول جزء آخر إلى معادن صلبة.']],
+  cam:[58,-24,58],look:[66,-34,4]},
+ {t:'مراقبة تخزين الكربون',e:'Monitoring',
+  x:'تُستخدم تقنيات المراقبة الحديثة للتأكد من بقاء غاز ثاني أكسيد الكربون داخل التكوينات الصخرية، والكشف عن أي تسرب محتمل.',
+  qs:[['سؤال للتفكير','لماذا تعد مراقبة مواقع تخزين الكربون ضرورية؟','للتأكد من بقاء الغاز محبوساً تحت الأرض، واكتشاف أي تسرب مبكراً ومعالجته، وحماية المياه الجوفية والإنسان والبيئة، والتحقق من أن الانبعاثات انخفضت فعلاً.']],
+  cam:[88,16,74],look:[100,-12,0]},
+ {t:'التحدي الختامي',e:'Final Challenge',final:true,
+  x:'مصنع يطلق كميات كبيرة من ثاني أكسيد الكربون إلى الغلاف الجوي.',
+  qs:[['السؤال 1','ما التقنية المستخدمة لالتقاط غاز CO₂؟','تقنية احتجاز الكربون (Carbon Capture): تفصل ثاني أكسيد الكربون عن الغازات الأخرى الخارجة من المصنع قبل إطلاقها إلى الغلاف الجوي.'],
+      ['السؤال 2','لماذا يُنقل الغاز إلى أعماق الأرض؟','لعزله عن الغلاف الجوي عزلاً دائماً، بحقنه في تكوينات صخرية عميقة مناسبة كالطبقات الملحية تعلوها طبقة كتيمة تمنع تسربه.'],
+      ['السؤال 3','كيف نتأكد من بقاء الغاز مخزناً بأمان؟','بالمراقبة المستمرة لموقع التخزين: آبار مراقبة وأجهزة استشعار تقيس الضغط والتسرب، ومسوح زلزالية لتتبع انتشار الغاز تحت الأرض، وصور الأقمار الصناعية.']],
+  cam:[0,46,190],look:[0,-12,0]}
+];
+const AKEY='ccs-vr-answers-v1';
+let ANS={};try{ANS=JSON.parse(localStorage.getItem(AKEY)||'{}')||{}}catch(e){}
+const saveAns=()=>{try{localStorage.setItem(AKEY,JSON.stringify(ANS))}catch(e){}};
+
+/* ---------- renderer ---------- */
+const stage=$('#stage');
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setSize(innerWidth,innerHeight);
+renderer.xr.enabled=true;
+stage.appendChild(renderer.domElement);
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0xcfe3ec);
+scene.fog=new THREE.Fog(0xe9dcc8,170,420);
+const camera=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,0.1,1200);
+const dolly=new THREE.Group();dolly.add(camera);scene.add(dolly);
+scene.add(new THREE.HemisphereLight(0xffffff,0x8a6a4e,0.85));
+const sun=new THREE.DirectionalLight(0xfff1d6,0.8);sun.position.set(-60,120,90);scene.add(sun);
+
+const M=(c,o={})=>new THREE.MeshLambertMaterial(Object.assign({color:c},o));
+const box=(w,h,d,c,x,y,z,o)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),M(c,o));m.position.set(x,y,z);scene.add(m);return m};
+const cyl=(r1,r2,h,c,x,y,z,seg=20,o)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,seg),M(c,o));m.position.set(x,y,z);scene.add(m);return m};
+const tube=(a,b,r,c,o)=>{const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),L=A.distanceTo(B);const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,L,14),M(c,o));m.position.copy(A).add(B).multiplyScalar(.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),B.clone().sub(A).normalize());scene.add(m);return m};
+
+/* ---------- text on canvas ---------- */
+const FONT='"Baloo Bhaijaan 2",Tahoma,sans-serif';
+function wrap(ctx,text,maxW){const w=text.split(' '),out=[];let line='';for(const word of w){const t=line?line+' '+word:word;if(ctx.measureText(t).width>maxW&&line){out.push(line);line=word}else line=t}if(line)out.push(line);return out}
+const labels=[];
+function label(text,pos,{bg='#8c1d40',fg='#fff',h=4}={}){
+ const c=document.createElement('canvas'),ctx=c.getContext('2d'),fs=56;
+ const draw=()=>{ctx.font=`800 ${fs}px ${FONT}`;const w=Math.ceil(ctx.measureText(text).width)+56;c.width=w;c.height=92;ctx.font=`800 ${fs}px ${FONT}`;ctx.fillStyle=bg;ctx.beginPath();ctx.roundRect?ctx.roundRect(0,0,w,92,46):ctx.rect(0,0,w,92);ctx.fill();ctx.fillStyle=fg;ctx.direction='rtl';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(text,w/2,50);return w};
+ const w=draw();const tex=new THREE.CanvasTexture(c);tex.anisotropy=4;
+ const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,depthTest:false,transparent:true}));sp.renderOrder=10;sp.position.set(...pos);sp.scale.set(h*w/92,h,1);scene.add(sp);
+ labels.push(()=>{const w2=draw();tex.needsUpdate=true;sp.scale.set(h*w2/92,h,1)});return sp}
+
+/* ---------- world: ground cut-away ---------- */
+const LAY=[[0,-4,0xd9b98c,'تربة رملية'],[-4,-17,0xc49a6c,'صخور رملية'],[-17,-26,0xa38b7c,'صخور طينية'],[-26,-32,0x5f5f6b,'صخر الغطاء: طبقة كتيمة غير منفذة'],[-32,-48,0x5b8aa3,'طبقة ملحية عميقة: صخور مسامية'],[-48,-62,0x4a3f3a,'']];
+for(const [a,b,c] of LAY)box(320,a-b,66,c,0,(a+b)/2,-29);
+// porous dots in aquifer front face
+{const g=new THREE.CircleGeometry(.45,8),m=new THREE.MeshBasicMaterial({color:0x9cc3d6});const inst=new THREE.InstancedMesh(g,m,700),o=new THREE.Object3D();for(let i=0;i<700;i++){o.position.set(-158+Math.random()*316,-47+Math.random()*14,4.05);o.updateMatrix();inst.setMatrixAt(i,o.matrix)}scene.add(inst)}
+label('طبقة كتيمة غير منفذة (صخر الغطاء)',[18,-29,5],{bg:'#3b3b44',h:2.6});
+label('طبقة ملحية عميقة: صخور مسامية',[18,-44,5],{bg:'#2f5d75',h:2.6});
+label('عمق يزيد على 800 متر تقريباً',[118,-30,5],{bg:'#4a3f3a',h:2.4});
+// surface extension + mountains (Dhofar)
+const gr=new THREE.Mesh(new THREE.PlaneGeometry(900,600),M(0xd4b98f));gr.rotation.x=-Math.PI/2;gr.position.set(0,-.02,-330);scene.add(gr);
+for(let i=0;i<14;i++){const h=30+Math.random()*40,m=new THREE.Mesh(new THREE.ConeGeometry(30+Math.random()*30,h,7),M(i%3?0x9c8466:0x7d8a5a));m.position.set(-260+i*40+Math.random()*12,h/2-1,-150-Math.random()*90);scene.add(m)}
+// sea line far right
+{const s=new THREE.Mesh(new THREE.PlaneGeometry(300,300),M(0x4f9cb8));s.rotation.x=-Math.PI/2;s.position.set(330,.05,-120);scene.add(s)}
+
+/* station 1: plant */
+box(30,16,22,0xb9aea4,-100,8,-8);box(18,9,14,0xa0948a,-80,4.5,-6);
+const ch1=cyl(2.2,3,34,0x8d8580,-110,17,-12);cyl(2.4,2.4,1.4,0xc8403a,-110,30,-12);
+const ch2=cyl(2.2,3,26,0x8d8580,-96,13,-12);cyl(2.4,2.4,1.4,0xc8403a,-96,22,-12);
+label('مصنع / محطة توليد كهرباء',[-100,41,-8]);
+/* station 2: capture */
+tube([-88,10,-6],[-72,10,-2],1.3,0x9a9a9a);
+cyl(3.2,3.2,24,0xe8e2da,-72,12,-2);cyl(3.4,3.4,1,0x8a6a4e,-72,24.5,-2);for(const y of[5,11,17])cyl(3.35,3.35,.6,0x8a6a4e,-72,y,-2);
+cyl(2.6,2.6,18,0xe8e2da,-60,9,-2);cyl(2.8,2.8,1,0x8a6a4e,-60,18.5,-2);
+tube([-72,20,-2],[-60,16,-2],.8,0x9a9a9a);
+label('برج الفصل',[-72,29,-2],{h:3});label('احتجاز الكربون',[-62,34,-2],{bg:'#8a6a4e'});
+/* station 3: compress + pipeline */
+box(12,8,10,0xc7c2bb,-40,4,-1);label('ضاغط الغاز',[-40,12,-1],{h:3});
+tube([-60,3,-2],[-46,3,-1],.8,0x9a9a9a);
+tube([-34,2.2,0],[58,2.2,0],1.1,0x7a7f86);
+for(let x=-28;x<58;x+=9){box(.8,2,.8,0x6b6b6b,x,1,0)}
+label('خط أنابيب مخصص لنقل CO₂',[12,9,0],{bg:'#5e1029'});
+/* station 4: injection well */
+tube([58,2.2,0],[62,2.2,4.4],1.1,0x7a7f86);
+for(const [dx,dz] of[[-2.5,-2.5],[2.5,-2.5],[-2.5,2.5],[2.5,2.5]])tube([62+dx,0,2+dz*.6],[62,16,2],.25,0x4b4b55);
+box(6,1,6,0x4b4b55,62,.5,2);
+tube([62,2,4.5],[62,-40,4.5],.9,0x55555f);
+label('بئر الحقن',[62,20,2],{h:3});
+// plume
+const plume=new THREE.InstancedMesh(new THREE.SphereGeometry(.7,8,6),new THREE.MeshLambertMaterial({color:0xe8902a,emissive:0x5a2a00}),180);
+const PL=[];{const o=new THREE.Object3D();for(let i=0;i<180;i++){const a=Math.random()*Math.PI*2,r=Math.sqrt(Math.random());const p=[62+Math.cos(a)*r*24,-37.5-Math.random()*8,4.6];PL.push(p);o.position.set(...p);o.updateMatrix();plume.setMatrixAt(i,o.matrix)}}
+scene.add(plume);
+label('CO₂ مخزن داخل مسام الصخور',[62,-51,5],{bg:'#b35f12',h:2.6});
+/* station 5: monitoring */
+tube([100,1,4.5],[100,-43,4.5],.45,0x2f7d4b);
+const sensors=[];for(let y=-6;y>-44;y-=7){const s=new THREE.Mesh(new THREE.SphereGeometry(.9,10,8),new THREE.MeshBasicMaterial({color:0x3fd27a}));s.position.set(100,y,4.7);scene.add(s);sensors.push(s)}
+for(const x of[84,112,124]){cyl(.3,.3,6,0x555,x,3,0);const s=new THREE.Mesh(new THREE.SphereGeometry(.8,10,8),new THREE.MeshBasicMaterial({color:0x3fd27a}));s.position.set(x,6.5,0);scene.add(s);sensors.push(s)}
+const rings=[];for(let i=0;i<3;i++){const r=new THREE.Mesh(new THREE.RingGeometry(1,1.5,48),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.6,side:THREE.DoubleSide}));r.position.set(110,-12,4.8);scene.add(r);rings.push(r)}
+const sat=new THREE.Group();{const b=new THREE.Mesh(new THREE.BoxGeometry(4,4,4),M(0xd9d9d9));sat.add(b);for(const s of[-1,1]){const p=new THREE.Mesh(new THREE.BoxGeometry(9,.3,3.6),M(0x2b5aa8));p.position.x=s*6.6;sat.add(p)}sat.position.set(106,62,-10);scene.add(sat)}
+{const cone=new THREE.Mesh(new THREE.ConeGeometry(16,58,24,1,true),new THREE.MeshBasicMaterial({color:0x8fd3ff,transparent:true,opacity:.12,side:THREE.DoubleSide,depthWrite:false}));cone.position.set(106,33,-6);scene.add(cone)}
+label('بئر مراقبة وأجهزة استشعار',[100,10,4],{bg:'#2f7d4b'});label('قمر صناعي',[106,70,-10],{h:3});
+label('مسح زلزالي',[124,-12,5],{bg:'#3b3b44',h:2.4});
+
+/* ---------- moving gas ---------- */
+const P_CAP=[[-96,24,-12],[-96,10,-6],[-88,10,-6],[-72,10,-2],[-72,19,-2],[-60,16,-2],[-60,3,-2],[-46,3,-1],[-40,4,-1],[-34,2.2,0],[58,2.2,0],[62,2.2,4.4],[62,-38,4.5]];
+function pathFn(P){const seg=[];let L=0;for(let i=1;i<P.length;i++){const a=new THREE.Vector3(...P[i-1]),b=new THREE.Vector3(...P[i]),d=a.distanceTo(b);seg.push([a,b,L,d]);L+=d}return {L,at(s,v){s=((s%L)+L)%L;for(const [a,b,o,d] of seg)if(s<=o+d)return v.copy(a).lerp(b,(s-o)/d);return v.copy(seg[seg.length-1][1])}}}
+const capPath=pathFn(P_CAP);
+const NG=140,gas=new THREE.InstancedMesh(new THREE.SphereGeometry(.55,8,6),new THREE.MeshLambertMaterial({color:0xe8902a,emissive:0x6a3000}),NG);gas.renderOrder=2;scene.add(gas);
+const NP=40,puffs=new THREE.InstancedMesh(new THREE.SphereGeometry(1,10,8),new THREE.MeshLambertMaterial({color:0x8c8682,transparent:true,opacity:.85}),NP);scene.add(puffs);
+const NC=40,clean=new THREE.InstancedMesh(new THREE.SphereGeometry(.5,8,6),new THREE.MeshLambertMaterial({color:0xffffff}),NC);scene.add(clean);
+label('CO₂',[-104,48,-12],{bg:'#e8902a',fg:'#3b1a05',h:3.4});
+label('غازات نظيفة',[-72,40,-2],{bg:'#ffffff',fg:'#2a1a1f',h:2.6});
+const tmp=new THREE.Object3D(),v3=new THREE.Vector3();
+function animGas(t){
+ for(let i=0;i<NG;i++){capPath.at(t*14+i*capPath.L/NG,v3);tmp.position.copy(v3);tmp.scale.setScalar(1);tmp.updateMatrix();gas.setMatrixAt(i,tmp.matrix)}gas.instanceMatrix.needsUpdate=true;
+ for(let i=0;i<NP;i++){const k=((t*.18+i/NP)%1);tmp.position.set(-110+Math.sin(i*7)*k*6,31+k*34,-12+Math.cos(i*3)*k*5);tmp.scale.setScalar(1.2+k*4);tmp.updateMatrix();puffs.setMatrixAt(i,tmp.matrix)}puffs.instanceMatrix.needsUpdate=true;
+ for(let i=0;i<NC;i++){const k=((t*.25+i/NC)%1);tmp.position.set(-72+Math.sin(i*5)*k*3,25+k*14,-2+Math.cos(i*2)*k*3);tmp.scale.setScalar(1-k*.6);tmp.updateMatrix();clean.setMatrixAt(i,tmp.matrix)}clean.instanceMatrix.needsUpdate=true;
+ for(let i=0;i<PL.length;i+=3){const p=PL[i];tmp.position.set(p[0]+Math.sin(t+i)*.4,p[1]+Math.cos(t*.7+i)*.3,p[2]);tmp.scale.setScalar(1);tmp.updateMatrix();plume.setMatrixAt(i,tmp.matrix)}plume.instanceMatrix.needsUpdate=true;
+ sensors.forEach((s,i)=>s.material.color.setHex(Math.sin(t*3+i)>.2?0x3fd27a:0x1b5a35));
+ rings.forEach((r,i)=>{const k=(t*.35+i/3)%1;r.scale.setScalar(1+k*14);r.material.opacity=.6*(1-k)});
+ sat.rotation.y=Math.sin(t*.3)*.3;
+}
+
+/* ---------- info boards (goggles + standalone headset) ---------- */
+const boards=[];
+function makeBoard(i){
+ const st=ST[i],c=document.createElement('canvas');c.width=1024;c.height=720;const ctx=c.getContext('2d');
+ const draw=()=>{ctx.clearRect(0,0,1024,720);ctx.fillStyle='#fbf6f0';ctx.beginPath();ctx.roundRect?ctx.roundRect(0,0,1024,720,40):ctx.rect(0,0,1024,720);ctx.fill();
+  ctx.fillStyle=st.final?'#5e1029':'#8a6a4e';ctx.fillRect(0,0,1024,120);ctx.direction='rtl';ctx.textAlign='right';ctx.textBaseline='middle';
+  ctx.fillStyle='#fff';ctx.font=`800 52px ${FONT}`;ctx.fillText((st.final?'':`${i+1}. `)+st.t,980,62);
+  let y=170;ctx.fillStyle='#2a1a1f';ctx.font=`600 34px ${FONT}`;for(const l of wrap(ctx,st.x,930)){ctx.fillText(l,980,y);y+=50}
+  y+=14;for(const q of st.qs){ctx.fillStyle='#8c1d40';ctx.font=`800 28px ${FONT}`;ctx.fillText(q[0],980,y);y+=42;ctx.fillStyle='#2a1a1f';ctx.font=`700 34px ${FONT}`;for(const l of wrap(ctx,q[1],930)){ctx.fillText(l,980,y);y+=48}y+=10}
+  ctx.fillStyle='#6d4b55';ctx.font=`600 26px ${FONT}`;ctx.textAlign='center';ctx.fillText(st.final?'المسي الشاشة للعودة إلى البداية':'المسي الشاشة للانتقال إلى المحطة التالية',512,690)};
+ draw();const tex=new THREE.CanvasTexture(c);tex.anisotropy=4;
+ const m=new THREE.Mesh(new THREE.PlaneGeometry(16,11.25),new THREE.MeshBasicMaterial({map:tex,transparent:true,depthTest:false}));m.renderOrder=20;m.visible=false;scene.add(m);
+ boards.push({m,redraw:()=>{draw();tex.needsUpdate=true}});
+}
+ST.forEach((_,i)=>makeBoard(i));
+function placeBoard(i){
+ const st=ST[i],C=new THREE.Vector3(...st.cam),L=new THREE.Vector3(...st.look),d=L.clone().sub(C).normalize();
+ const b=boards[i].m;b.position.copy(C).addScaledVector(d,24).add(new THREE.Vector3(0,-5,0));b.lookAt(C.x,C.y-5,C.z);
+}
+ST.forEach((_,i)=>placeBoard(i));
+
+/* ---------- camera travel + look ---------- */
+let cur=0,seen=new Set([0]);
+const camPos=new THREE.Vector3(...ST[0].cam),camLook=new THREE.Vector3(...ST[0].look);
+let fromP=camPos.clone(),fromL=camLook.clone(),toP=camPos.clone(),toL=camLook.clone(),tw=1;
+let yaw=0,pitch=0,fov=60;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function goTo(i){
+ cur=(i+ST.length)%ST.length;seen.add(cur);
+ fromP.copy(camPos);fromL.copy(camLook);toP.set(...ST[cur].cam);toL.set(...ST[cur].look);tw=reduce?1:0;
+ if(reduce){camPos.copy(toP);camLook.copy(toL)}
+ yaw=0;pitch=0;devBase=null;
+ renderCard();renderDots();vrTimer=0;
+ boards.forEach((b,k)=>b.m.visible=(mode!=='normal')&&k===cur);
+ if(xrOn)placeDolly();
+}
+const ease=k=>k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;
+
+/* drag look */
+let drag=null;
+renderer.domElement.addEventListener('pointerdown',e=>{if(mode==='stereo'){goTo(cur+1);return}drag={x:e.clientX,y:e.clientY,yaw,pitch}});
+addEventListener('pointermove',e=>{if(!drag)return;yaw=drag.yaw+(e.clientX-drag.x)*.004;pitch=Math.max(-1.1,Math.min(1.1,drag.pitch+(e.clientY-drag.y)*.004))});
+addEventListener('pointerup',()=>drag=null);
+renderer.domElement.addEventListener('wheel',e=>{e.preventDefault();fov=Math.max(30,Math.min(85,fov+e.deltaY*.03))},{passive:false});
+
+/* device orientation (used in goggles mode when the browser allows it) */
+let devQ=null,devBase=null,orient=0;
+const zee=new THREE.Vector3(0,0,1),eul=new THREE.Euler(),q0=new THREE.Quaternion(),q1=new THREE.Quaternion(-Math.sqrt(.5),0,0,Math.sqrt(.5));
+function onOrient(e){if(e.alpha==null)return;if(!motionOK){motionOK=true;setMN('')}const r=THREE.MathUtils.degToRad;eul.set(r(e.beta),r(e.alpha),-r(e.gamma),'YXZ');const q=new THREE.Quaternion().setFromEuler(eul);q.multiply(q1);q.multiply(q0.setFromAxisAngle(zee,-r(orient)));devQ=q}
+const updOr=()=>{orient=(screen.orientation&&screen.orientation.angle)||window.orientation||0;devBase=null};addEventListener('orientationchange',updOr);try{screen.orientation.addEventListener('change',updOr)}catch(e){}
+let motionOK=false,motionAsked=false;
+orient=(screen.orientation&&screen.orientation.angle)||window.orientation||0;
+const setMN=m=>document.querySelectorAll('#vrUI .mn').forEach(n=>n.textContent=m);
+async function askMotion(){setMN('');setTimeout(()=>{if(!motionOK&&mode==='stereo')setMN('حركة الرأس غير متاحة في هذا المتصفح أو هذا الرابط، فالجولة تتحرك وحدها. المسي الشاشة للمحطة التالية.')},2500);if(motionAsked)return;motionAsked=true;try{if(typeof DeviceOrientationEvent!=='undefined'&&DeviceOrientationEvent.requestPermission){const r=await DeviceOrientationEvent.requestPermission();if(r!=='granted')return}addEventListener('deviceorientation',onOrient)}catch(e){}}
+
+/* ---------- stereo (phone in goggles) ---------- */
+const stereo=new THREE.StereoCamera();stereo.aspect=.5;stereo.eyeSep=.35;
+const sz=new THREE.Vector2();
+function renderStereo(){scene.updateMatrixWorld();stereo.update(camera);renderer.getSize(sz);renderer.setScissorTest(true);
+ renderer.setScissor(0,0,sz.x/2,sz.y);renderer.setViewport(0,0,sz.x/2,sz.y);renderer.render(scene,stereo.cameraL);
+ renderer.setScissor(sz.x/2,0,sz.x/2,sz.y);renderer.setViewport(sz.x/2,0,sz.x/2,sz.y);renderer.render(scene,stereo.cameraR);
+ renderer.setScissorTest(false);renderer.setViewport(0,0,sz.x,sz.y)}
+let mode='normal',vrTimer=0;const VR_SEC=30;
+function enterStereo(){mode='stereo';document.body.classList.add('stereo');applyOffset();askMotion();
+ try{const d=document.documentElement;(d.requestFullscreen?d.requestFullscreen():Promise.resolve()).then(()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(e){}}).catch(()=>{})}catch(e){}
+ goTo(cur)}
+function exitStereo(){mode='normal';document.body.classList.remove('stereo');applyOffset();try{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(e){}goTo(cur)}
+$('#vrExit').onclick=e=>{e.stopPropagation();exitStereo()};
+$('#vrUI').addEventListener('pointerdown',e=>{if(e.target.id!=='vrExit')goTo(cur+1)});
+
+/* ---------- standalone headset (WebXR) ---------- */
+let xrOn=false;
+function placeDolly(){const st=ST[cur],C=new THREE.Vector3(...st.cam),L=new THREE.Vector3(...st.look);dolly.position.copy(C).add(new THREE.Vector3(0,-1.6,0));dolly.rotation.set(0,Math.atan2(-(L.x-C.x),-(L.z-C.z)),0)}
+async function enterXR(){try{const s=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor']});renderer.xr.setReferenceSpaceType('local-floor');await renderer.xr.setSession(s);xrOn=true;mode='xr';placeDolly();goTo(cur);
+ s.addEventListener('end',()=>{xrOn=false;mode='normal';dolly.position.set(0,0,0);dolly.rotation.set(0,0,0);goTo(cur)})}catch(e){alertBox('تعذّر تشغيل النظارة المستقلة من هذه الصفحة. جرّبي وضع نظارة الهاتف.')}}
+for(const k of[0,1]){const c=renderer.xr.getController(k);c.addEventListener('select',()=>goTo(cur+1));dolly.add(c)}
+try{if(navigator.xr&&navigator.xr.isSessionSupported)navigator.xr.isSessionSupported('immersive-vr').then(ok=>{if(ok)$('#xrBtn').hidden=false}).catch(()=>{})}catch(e){}
+$('#xrBtn').onclick=enterXR;
+function alertBox(msg){const n=$('#hint');n.style.display='block';n.textContent=msg;setTimeout(()=>{n.textContent='اسحبي للنظر حولك · عجلة الفأرة للتقريب';n.style.display=''},5000)}
+
+/* ---------- card + dots ---------- */
+function renderDots(){$('#dots').innerHTML=ST.map((s,i)=>`<button class="dot${i===cur?' on':''}${seen.has(i)?' seen':''}" data-i="${i}" aria-label="${esc(s.t)}">${s.final?'★':i+1}</button>`).join('')}
+$('#dots').onclick=e=>{const b=e.target.closest('[data-i]');if(b)goTo(+b.dataset.i)};
+function renderCard(){
+ const st=ST[cur];$('#cN').textContent=st.final?'★':cur+1;$('#cT').textContent=st.t;$('#cE').textContent=st.e;
+ $('#cardHead').style.background=st.final?'#5e1029':'';
+ $('#cardBody').innerHTML=(st.final?`<div class="scen">${esc(st.x)}</div>`:`<p class="t">${esc(st.x)}</p>`)+st.qs.map((q,k)=>{const id=`${cur}-${k}`;return `<div class="q"><b>${esc(q[0])}</b><h3>${esc(q[1])}</h3><textarea data-k="${id}" aria-label="إجابتي" placeholder="اكتبي إجابتك هنا">${esc(ANS[id]||'')}</textarea><details><summary>إظهار الإجابة المقترحة</summary><p>${esc(q[2])}</p></details></div>`}).join('');
+ $('#cardBody').scrollTop=0;
+ $('#prevB').disabled=cur===0;$('#nextB').textContent=st.final?'العودة إلى البداية':cur===ST.length-2?'التحدي الختامي':'المحطة التالية';
+}
+$('#cardBody').addEventListener('input',e=>{const t=e.target.closest('textarea');if(!t)return;ANS[t.dataset.k]=t.value;saveAns()});
+$('#prevB').onclick=()=>goTo(cur-1);$('#nextB').onclick=()=>goTo(cur+1);
+$('#vrBtn').onclick=enterStereo;
+$('#goB').onclick=()=>{$('#start').remove()};
+$('#goVR').onclick=()=>{$('#start').remove();enterStereo()};
+addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('textarea'))return;if(e.key==='ArrowLeft')goTo(cur+1);if(e.key==='ArrowRight')goTo(cur-1)});
+
+/* ---------- loop ---------- */
+const clock=new THREE.Clock();const tq=new THREE.Quaternion(),yq=new THREE.Quaternion(),Y=new THREE.Vector3(0,1,0);
+function frame(){
+ const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
+ if(tw<1){tw=Math.min(1,tw+dt/1.8);const k=ease(tw);camPos.lerpVectors(fromP,toP,k);camLook.lerpVectors(fromL,toL,k)}
+ animGas(t);
+ if(!xrOn){
+  camera.position.copy(camPos);camera.lookAt(camLook);
+  if(mode==='stereo'&&devQ){
+   if(!devBase){devBase=devQ.clone().invert();tq.copy(camera.quaternion)}
+   camera.quaternion.copy(tq).multiply(devBase.clone().multiply(devQ));
+  }else{
+   camera.rotateOnWorldAxis(Y,yaw);camera.rotateX(-pitch*.6);
+   if(mode==='stereo'&&!reduce)camera.rotateOnWorldAxis(Y,Math.sin(t*.25)*.08);
+  }
+  const f=mode==='stereo'?75:fov;if(camera.fov!==f){camera.fov=f;camera.updateProjectionMatrix()}
+ }
+ if(mode==='stereo'){vrTimer+=dt;const p=Math.min(100,vrTimer/VR_SEC*100)+'%';$('#bar1').style.width=p;$('#bar2').style.width=p;if(vrTimer>=VR_SEC)goTo(cur+1)}
+ if(mode==='stereo')renderStereo();else renderer.render(scene,camera);
+}
+renderer.setAnimationLoop(frame);
+function applyOffset(){const W=innerWidth,H=innerHeight;if(mode!=='normal'){camera.clearViewOffset();return}const cd=$('#card');if(W>760)camera.setViewOffset(W,H,(cd.offsetWidth+16)/2,0,W,H);else camera.setViewOffset(W,H,0,cd.offsetHeight/2-30,W,H)}
+function resize(){renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;applyOffset();camera.updateProjectionMatrix()}
+addEventListener('resize',resize);
+goTo(0);resize();
+try{document.fonts.load(`800 40px ${FONT}`).then(()=>document.fonts.ready).then(()=>{labels.forEach(f=>f());boards.forEach(b=>b.redraw())})}catch(e){}
+}
+</script>
+</body>
+</html>
